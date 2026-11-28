@@ -26,6 +26,6 @@ export class SearchHistory {
   @Column({ type: 'int', name: 'results_count', default: 0, comment: '结果数量' })
   resultsCount: number;
 
-  @CreateDateColumn({ type: 'timestamptz', comment: '创建时间' })
+  @CreateDateColumn({ type: 'timestamptz', name: 'created_at', comment: '创建时间' })
   createdAt: Date;
 }

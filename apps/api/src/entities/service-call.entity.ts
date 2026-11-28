@@ -13,6 +13,9 @@ export class ServiceCall {
   @PrimaryColumn('uuid', { default: () => 'gen_random_uuid()', comment: '服务调用 ID' })
   id: string;
 
+  @Column({ type: 'uuid', name: 'workspace_id', comment: '所属工作空间 ID' })
+  workspaceId: string;
+
   @Column({ type: 'uuid', name: 'knowledge_base_id', comment: '所属知识库 ID' })
   knowledgeBaseId: string;
 
@@ -35,6 +38,6 @@ export class ServiceCall {
   @Column({ type: 'float', name: 'dense_weight', default: 0.5, comment: 'Dense 检索权重' })
   denseWeight: number;
 
-  @CreateDateColumn({ type: 'timestamptz', comment: '创建时间' })
+  @CreateDateColumn({ type: 'timestamptz', name: 'created_at', comment: '创建时间' })
   createdAt: Date;
 }

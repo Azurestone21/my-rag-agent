@@ -20,7 +20,7 @@ export class Document extends Base {
   @Column({ type: 'varchar', length: 255, comment: '文档名称' })
   name: string;
 
-  @Column({ type: 'text', comment: '文件路径' })
+  @Column({ type: 'text', name: 'file_path', comment: '文件路径' })
   filePath: string;
 
   @Column({
@@ -31,7 +31,7 @@ export class Document extends Base {
   })
   status: number;
 
-  @Column({ type: 'int', default: 0, comment: '切片数量' })
+  @Column({ type: 'int', name: 'chunk_count', default: 0, comment: '切片数量' })
   chunkCount: number;
 
   @Column({

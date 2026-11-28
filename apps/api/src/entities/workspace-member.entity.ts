@@ -15,20 +15,20 @@ export class WorkspaceMember {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'uuid', name: 'workspaceId', comment: '工作空间ID' })
+  @Column({ type: 'uuid', name: 'workspace_id', comment: '工作空间ID' })
   workspaceId: string;
 
-  @Column({ name: 'userId', comment: '用户ID' })
+  @Column({ name: 'user_id', comment: '用户ID' })
   userId: number;
 
   @Column({ type: 'int', default: WORKSPACE_ROLE.MEMBER, comment: '角色：1(拥有者)、2(管理员)、3(普通成员)' })
   role: WorkspaceRole;
 
   @ManyToOne( 'Workspace', (workspace: any) => workspace.members)
-  @JoinColumn({ name: 'workspaceId' })
+  @JoinColumn({ name: 'workspace_id' })
   workspace: Workspace;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
+  @JoinColumn({ name: 'user_id' })
   user: User;
 }

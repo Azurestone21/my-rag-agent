@@ -20,7 +20,7 @@ export class Chunk extends Base {
   @Column({ type: 'text', comment: '切片文本内容' })
   content: string;
 
-  @Column({ type: 'int', default: 0, comment: '字符数' })
+  @Column({ type: 'int', name: 'char_count', default: 0, comment: '字符数' })
   charCount: number;
 
   @Column({ type: 'int', name: 'chunk_index', default: 0, comment: '切片序号' })

@@ -19,7 +19,7 @@ export class Workspace extends Base {
   })
   type: WorkspaceType;
 
-  @Column({ name: 'ownerId', comment: '拥有者ID' })
+  @Column({ name: 'owner_id', comment: '拥有者ID' })
   ownerId: number;
 
   @OneToMany('WorkspaceMember', (member: any) => member.workspace)
