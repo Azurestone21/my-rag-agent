@@ -18,3 +18,4 @@ export * from "./vo/login.vo.js";
 export * from "./constants/document.js";
 export * from "./constants/user.js";
 export * from "./constants/workspace.js";
+export * from "./constants/chat.js";
