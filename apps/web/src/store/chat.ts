@@ -17,12 +17,13 @@ const defaultParams: SearchDto = {
 type ChatState = {
   params: SearchDto
   setParams: (params: Partial<SearchDto>) => void
+  sessionId: string
   messages: ChatMessageVo[]
   serviceCalls: ServiceCallVo[]
   loading: boolean
   abortController: AbortController | null
   loadServiceCalls: (knowledgeBaseId?: string) => Promise<void>
-  sendMessage: (knowledgeBaseId: string, content: string) => Promise<void>
+  sendMessage: (knowledgeBaseId: string, content: string, workspaceId?: string) => Promise<void>
   clearMessages: () => void
   stop: () => void
   createServiceCall: (
@@ -41,6 +42,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   params: defaultParams,
   setParams: (params) =>
     set((state) => ({ params: { ...state.params, ...params } })),
+  sessionId: '',
   messages: [],
   serviceCalls: [],
   loading: false,
@@ -53,7 +55,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     get().abortController?.abort()
     set({ messages: [], loading: false, abortController: null })
   },
-  sendMessage: async (knowledgeBaseId, content) => {
+  sendMessage: async (knowledgeBaseId, content, workspaceId?: string) => {
     get().abortController?.abort()
     const controller = new AbortController()
     set({ abortController: controller })
@@ -80,6 +82,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
       const { params } = get()
       await chatApi.stream(
         {
+          sessionId: get().sessionId || '',
+          workspaceId: workspaceId || '',
           knowledgeBaseId,
           query: content,
           topK: params.topK,
@@ -87,6 +91,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
           temperature: 0.3,
         },
         {
+          onSessionCreated: (sessionId) => {
+            set(() => ({ sessionId }))
+          },
           onSources: (sources) => {
             set((state) => ({
               messages: state.messages.map((m) =>

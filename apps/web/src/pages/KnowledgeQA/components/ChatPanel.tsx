@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/input-group'
 import { useChatStore } from '@/store/chat'
 import { useKnowledgeBaseStore } from '@/store/knowledgeBase'
+import { useAuthStore } from '@/store/auth'
 
 export default function ChatPanel() {
   const messages = useChatStore((state) => state.messages)
@@ -21,6 +22,7 @@ export default function ChatPanel() {
   const selectedKbId = useKnowledgeBaseStore((state) => state.selectedKbId)
   const [input, setInput] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
+  const workspaceId = useAuthStore((state) => state.workspaces[0]?.id)
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -35,7 +37,7 @@ export default function ChatPanel() {
       toast.error('请先选择知识库')
       return
     }
-    void sendMessage(selectedKbId, input.trim()).catch((error: Error) => {
+    void sendMessage(selectedKbId, input.trim(), workspaceId || '').catch((error: Error) => {
       toast.error(error.message)
     })
     setInput('')

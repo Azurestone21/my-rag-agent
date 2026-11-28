@@ -2,6 +2,7 @@ import type { SearchVo } from '@my-rag-agent/shared'
 import { API_BASE, getToken } from './request'
 
 type StreamCallbacks = {
+  onSessionCreated: (sessionId: string) => void
   onSources: (sources: SearchVo[]) => void
   onContent: (delta: string) => void
   onDone: (fullAnswer: string) => void
@@ -11,6 +12,8 @@ type StreamCallbacks = {
 export const chatApi = {
   stream: async (
     params: {
+      sessionId?: string
+      workspaceId?: string
       knowledgeBaseId: string
       query: string
       topK: number
@@ -64,6 +67,9 @@ export const chatApi = {
         try {
           const data = JSON.parse(dataStr)
           switch (eventName) {
+            case 'session_created':
+              callbacks.onSessionCreated(data.sessionId ?? '')
+              break
             case 'sources':
               callbacks.onSources(data.sources ?? [])
               break
