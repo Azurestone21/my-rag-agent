@@ -5,17 +5,34 @@ import { Repository } from 'typeorm';
 import { ServiceCall } from '../../entities/service-call.entity.js';
 import { CreateServiceCallDto } from './dto/create-service-call.dto.js';
 import { ServiceCallVo } from './vo/service-call.vo.js';
+import { Request } from 'express';
+import { KnowledgeBase } from '../../entities/knowledge-base.entity.js';
 
 @Injectable()
 export class ServiceCallService {
   constructor(
     @InjectRepository(ServiceCall)
     private readonly repository: Repository<ServiceCall>,
+    @InjectRepository(KnowledgeBase)
+    private readonly kbRepository: Repository<KnowledgeBase>,
   ) {}
 
-  async create(dto: CreateServiceCallDto): Promise<ServiceCallVo> {
-    const entity = this.repository.create({
+  async create(
+    dto: CreateServiceCallDto,
+    req: Request,
+  ): Promise<ServiceCallVo> {
+    const kb = await this.kbRepository.findOneBy({
+      id: dto.knowledgeBaseId,
+      workspaceId: req.workspaceId,
+    });
+
+    if (!kb) {
+      throw new NotFoundException('知识库不存在或无权访问');
+    }
+
+    const entity = this.repository.create({ 
       knowledgeBaseId: dto.knowledgeBaseId,
+      workspaceId: req.workspaceId,
       name: dto.name,
       apiKey: `mk-${randomBytes(18).toString('base64url')}`,
       topK: dto.topK,
