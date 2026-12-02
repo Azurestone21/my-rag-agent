@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Loader2, Lock, User, Sparkles } from 'lucide-react'
+import { Loader2, Lock, User, Mail, Tag, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -15,18 +15,19 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuthStore } from '@/store/auth'
 import { Toaster } from '@/components/ui/sonner'
+import { Roles, WORKSPACE_ROLE } from '@my-rag-agent/shared'
 
 type Mode = 'login' | 'register'
 
 export default function AuthPage() {
   const [mode, setMode] = useState<Mode>('login')
   const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [inviteCode, setInviteCode] = useState('')
 
   const navigate = useNavigate()
-  const [params] = useSearchParams()
-  const redirectTo = params.get('redirect') || '/knowledge-base'
 
   const login = useAuthStore((s) => s.login)
   const register = useAuthStore((s) => s.register)
@@ -34,8 +35,10 @@ export default function AuthPage() {
 
   const resetForm = () => {
     setUsername('')
+    setEmail('')
     setPassword('')
     setConfirmPassword('')
+    setInviteCode('')
   }
 
   const handleSwitch = (next: Mode) => {
@@ -51,13 +54,30 @@ export default function AuthPage() {
 
     try {
       if (mode === 'login') {
-        await login({ username: username.trim(), password })
+        const res = await login({ username: username.trim(), password })
+        const isWorkspaceAdmin = res.workspaces.some((workspace) => workspace.role === WORKSPACE_ROLE.ADMIN)  
         toast.success('登录成功')
-        navigate(redirectTo, { replace: true })
+        if (res.role === Roles.Admin) {
+          navigate('/workspaces', { replace: true })
+        } else if (isWorkspaceAdmin) {
+          navigate('/knowledge-base', { replace: true })
+        } else {
+          navigate('/chat', { replace: true })
+        }
       } else {
+        if (!email.trim()) return toast.error('请填写邮箱')
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+        if (!emailRegex.test(email.trim())) return toast.error('邮箱格式不正确')
+        if (!inviteCode.trim()) return toast.error('请填写邀请码')
         if (password.length < 6) return toast.error('密码至少 6 位')
         if (password !== confirmPassword) return toast.error('两次密码不一致')
-        await register({ username: username.trim(), password, confirmPassword })
+        await register({
+          username: username.trim(),
+          email: email.trim(),
+          password,
+          confirmPassword,
+          inviteCode: inviteCode.trim(),
+        })
         toast.success('注册成功，请登录')
         handleSwitch('login')
       }
@@ -122,6 +142,41 @@ export default function AuthPage() {
                   />
                 </div>
               </div>
+
+              {mode === 'register' && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">邮箱</Label>
+                    <div className="relative">
+                      <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        id="email"
+                        type="email"
+                        placeholder="请输入邮箱"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="pl-9"
+                        autoComplete="email"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="inviteCode">邀请码</Label>
+                    <div className="relative">
+                      <Tag className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        id="inviteCode"
+                        placeholder="如 INV-XXXXXXXX"
+                        value={inviteCode}
+                        onChange={(e) => setInviteCode(e.target.value)}
+                        className="pl-9 font-mono uppercase"
+                        autoComplete="off"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
 
               <div className="space-y-2">
                 <Label htmlFor="password">密码</Label>

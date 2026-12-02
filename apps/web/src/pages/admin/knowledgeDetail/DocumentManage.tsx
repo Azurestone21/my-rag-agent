@@ -192,7 +192,7 @@ export default function DocumentManagePage() {
               onChange={(event) => setSearchName(event.target.value)}
             />
           </div>
-          <Button onClick={() => navigate('/upload')}>
+          <Button onClick={() => navigate('/knowledge-base/upload')}>
             <Upload />
             上传文档
           </Button>

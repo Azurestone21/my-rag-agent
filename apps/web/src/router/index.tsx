@@ -1,14 +1,10 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import AppLayout from '@/components/layout/AppLayout'
 import AuthPage from '@/pages/Auth'
-import KnowledgeBasePage from '@/pages/KnowledgeBase'
-import DocumentManagePage from '@/pages/DocumentManage'
-import ChunkManagePage from '@/pages/ChunkManage'
-import KnowledgeSearchPage from '@/pages/KnowledgeSearch'
-import KnowledgeQAPage from '@/pages/KnowledgeQA'
-import UploadWizardPage from '@/pages/UploadWizard'
+import KnowledgeBase from '@/pages/admin/knowledgeBase'
 import ProtectedRoute from '@/components/common/ProtectedRoute'
-import KnowledgeDetail from '@/pages/KnowledgeDetail'
+import KnowledgeDetail from '@/pages/admin/knowledgeDetail/index'
+import UploadWizard from '@/pages/admin/knowledgeDetail/UploadWizard'
 
 export const router = createBrowserRouter([
   {
@@ -23,14 +19,10 @@ export const router = createBrowserRouter([
       </ProtectedRoute>
     ),
     children: [
-      { index: true, element: <Navigate to="/knowledge-base" replace /> },
-      { path: '/knowledge-base', element: <KnowledgeBasePage /> },
-      { path: 'knowledge-detail/:id', element: <KnowledgeDetail /> },
-      { path: 'documents', element: <DocumentManagePage /> },
-      { path: 'upload', element: <UploadWizardPage /> },
-      { path: 'chunks', element: <ChunkManagePage /> },
-      { path: 'search', element: <KnowledgeSearchPage /> },
-      { path: 'qa', element: <KnowledgeQAPage /> },
+      { index: true, element: <Navigate to="/" replace /> },
+      { path: 'knowledge-base', element: <KnowledgeBase /> },
+      { path: 'knowledge-base/detail/:id', element: <KnowledgeDetail /> },
+      { path: 'knowledge-base/upload', element: <UploadWizard /> },
     ],
   },
 ])

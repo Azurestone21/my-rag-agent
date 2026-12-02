@@ -6,15 +6,16 @@ import {
   Search,
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
-import DocumentManage from './DocumentManage'
-import ChunkManage from './ChunkManage'
-import KnowledgeSearch from './KnowledgeSearch'
-import KnowledgeQA from './KnowledgeQA'
+
 import { useEffect, useState } from 'react'
 import { knowledgeBaseApi } from '@/service/knowledge-base'
 import type { KnowledgeBaseVo } from '@my-rag-agent/shared'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useKnowledgeBaseStore } from '@/store/knowledgeBase'
+import DocumentManage from './DocumentManage'
+import ChunkManage from './ChunkManage'
+import KnowledgeSearch from './KnowledgeSearch'
+import KnowledgeQA from './knowledgeQA'
 
 export default function KnowledgeDetail() {
   const knowledgeBaseNavItems = [

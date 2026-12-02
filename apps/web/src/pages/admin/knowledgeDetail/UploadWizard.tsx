@@ -536,7 +536,7 @@ function Step3({ state, result, error }: Step3Props) {
   )
 }
 
-export default function UploadWizardPage() {
+export default function UploadWizard() {
   const navigate = useNavigate()
   const selectedKbId = useKnowledgeBaseStore((s) => s.selectedKbId)
   const refreshKbList = useKnowledgeBaseStore((s) => s.load)

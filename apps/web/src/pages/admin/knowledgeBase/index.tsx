@@ -3,7 +3,7 @@ import { Database, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import type { KnowledgeBaseVo } from '@my-rag-agent/shared'
-import KnowledgeBaseDialog from '@/pages/KnowledgeBase/components/CreateKnowledgeBaseButton'
+import KnowledgeBaseDialog from '@/pages/admin/knowledgeBase/components/CreateKnowledgeBaseButton'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -17,7 +17,7 @@ import { useKnowledgeBaseStore } from '@/store/knowledgeBase'
 import { formatDateTime } from '@/lib/format'
 import { ConfirmDelete } from '@/components/common/ConfirmDelete'
 
-export default function KnowledgeBasePage() {
+export default function KnowledgeBase() {
   const knowledgeBases = useKnowledgeBaseStore((state) => state.knowledgeBases)
   const selectKb = useKnowledgeBaseStore((state) => state.selectKb)
   const deleteKb = useKnowledgeBaseStore((state) => state.deleteKb)
@@ -31,7 +31,7 @@ export default function KnowledgeBasePage() {
 
   const handleOpen = (kb: KnowledgeBaseVo) => {
     selectKb(kb.id)
-    navigate(`/knowledge-detail/${kb.id}`)
+    navigate(`/knowledge-base/detail/${kb.id}`)
   }
 
   const handleDelete = async () => {
