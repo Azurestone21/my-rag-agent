@@ -4,5 +4,8 @@ import { WorkspaceGuard } from './workspace.guard.js';
 
 export const GUARDS = [
   { provide: APP_GUARD, useClass: AuthGuard },
-  { provide: APP_GUARD, useClass: WorkspaceGuard },
-]
+  {
+    provide: APP_GUARD,
+    useClass: WorkspaceGuard,
+  },
+];

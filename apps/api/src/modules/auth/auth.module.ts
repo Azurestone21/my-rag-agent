@@ -7,10 +7,11 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Workspace } from '../../entities/workspace.entity.js';
 import { WorkspaceMember } from '../../entities/workspace-member.entity.js';
+import { WorkspaceInvitation } from '../../entities/workspace-invitation.entity.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User, Workspace, WorkspaceMember]),
+    TypeOrmModule.forFeature([User, Workspace, WorkspaceMember, WorkspaceInvitation]),
 
     JwtModule.registerAsync({
       global: true,

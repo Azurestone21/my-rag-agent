@@ -143,8 +143,6 @@ export class ChunkService {
     private readonly chunks: Repository<Chunk>,
     @InjectRepository(Document)
     private readonly documents: Repository<Document>,
-    @InjectRepository(KnowledgeBase)
-    private readonly kbRepository: Repository<KnowledgeBase>,
     private readonly embeddings: EmbeddingsService,
   ) {}
 

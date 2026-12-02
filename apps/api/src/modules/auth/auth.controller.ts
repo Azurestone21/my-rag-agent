@@ -5,9 +5,11 @@ import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { SkipAuth } from '../../decorators/skipAuth.decorator.js';
 import { LoginVo } from './vo/login.vo.js';
+import { RequireWorkspace } from '../../decorators/RequireWorkspace.decorator.js';
 
 @ApiTags('认证')
 @Controller('auth')
+@RequireWorkspace(false)
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
