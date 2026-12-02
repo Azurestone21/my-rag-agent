@@ -9,9 +9,10 @@ import type { Workspace } from './workspace.entity.js';
 import { User } from './user.entity.js';
 import { WORKSPACE_ROLE } from '@my-rag-agent/shared';
 import type { WorkspaceRole } from '@my-rag-agent/shared';
+import { Base } from './base.entity.js';
 
 @Entity('workspace_members')
-export class WorkspaceMember {
+export class WorkspaceMember extends Base {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -24,11 +25,11 @@ export class WorkspaceMember {
   @Column({ type: 'int', default: WORKSPACE_ROLE.MEMBER, comment: '角色：1(拥有者)、2(管理员)、3(普通成员)' })
   role: WorkspaceRole;
 
-  @ManyToOne( 'Workspace', (workspace: any) => workspace.members)
+  @ManyToOne('Workspace', 'members')
   @JoinColumn({ name: 'workspace_id' })
   workspace: Workspace;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @ManyToOne('User', { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user: User;
 }
