@@ -2,14 +2,15 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 import { cn } from '@/lib/utils'
-import { menuItems } from '@/router/menu'
+import type { MenuItem } from '@/router/menu'
 
 type SidebarProps = {
+  menuItems: MenuItem[]
   collapsed: boolean
   onToggle: () => void
 }
 
-export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
+export default function Sidebar({ menuItems, collapsed, onToggle }: SidebarProps) {
   return (
     <aside
       className={cn(
@@ -20,6 +21,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
       <div className="mt-2 flex-1 space-y-1 overflow-y-auto px-2">
         {menuItems.map((item) => (
           <NavLink
+            key={item.to}
             to={item.to}
             className={({ isActive }) =>
               cn(
@@ -31,8 +33,8 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
               )
             }
           >
-            <item.icon className="size-6" />
-            {!collapsed && <span className="text-lg">{item.label}</span>}
+            <item.icon className="size-5" />
+            {!collapsed && <span className="text-md">{item.label}</span>}
           </NavLink>
         ))}
       </div>

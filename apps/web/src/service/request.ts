@@ -12,11 +12,8 @@ export function getToken(): string | null {
 
 function handleUnauthorized() {
   useAuthStore.getState().logout()
-  const redirect = encodeURIComponent(
-    window.location.pathname + window.location.search,
-  )
   if (window.location.pathname === '/login') return
-  window.location.href = `/login?redirect=${redirect}`
+  window.location.href = `/login`
 }
 
 /**
@@ -27,7 +24,8 @@ export async function request<T>(
   path: string,
   init?: RequestInit & { timeout?: number },
 ): Promise<T> {
-  const workspaces = useAuthStore.getState().workspaces
+  const currentWorkspace = useAuthStore.getState().currentWorkspace
+
   const headers = new Headers(init?.headers)
 
   // 自动设置 Authorization 头（如果未设置）
@@ -36,8 +34,8 @@ export async function request<T>(
     if (token) headers.set('Authorization', `Bearer ${token}`)
   }
 
-  if (workspaces.length) {
-    headers.set('X-Workspace-Id', workspaces[0].id.toString())
+  if (currentWorkspace) {
+    headers.set('X-Workspace-Id', currentWorkspace.id.toString())
   }
 
   // 自动设置 Content-Type 头（FormData 除外）
@@ -65,8 +63,22 @@ export async function request<T>(
   try {
     const res = await fetch(`${API_BASE}${path}`, { ...init, headers, signal })
     if (res.status === 401) {
+      let message = '登录已过期，请重新登录' // 默认提示
+      try {
+        const data = (await res.json()) as { message?: string }
+        if (data.message) {
+          message = data.message
+        }
+      } catch {
+        /* ignore */
+      }
+
+      if (message.includes('冻结')) {
+        throw new Error(message)
+      }
+
       handleUnauthorized()
-      throw new Error('登录已过期，请重新登录')
+      throw new Error(message)
     }
     if (!res.ok) {
       let message = `请求失败 (${res.status})`
