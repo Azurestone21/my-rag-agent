@@ -2,12 +2,16 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
 import { Reflector } from '@nestjs/core';
 import { SkipAuth } from '../decorators/skipAuth.decorator.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { User } from '../entities/user.entity.js';
+import { Repository } from 'typeorm';
 
 // 定义 JWT 载荷接口
 export interface JwtPayload {
@@ -23,6 +27,8 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly reflector: Reflector,
+    @InjectRepository(User)
+    private readonly userRepo: Repository<User>,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -31,6 +37,7 @@ export class AuthGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
+
     if (isSkipAuth) {
       return true;
     }
@@ -46,6 +53,13 @@ export class AuthGuard implements CanActivate {
     try {
       // 验证 Token
       const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
+
+      const user = await this.userRepo.findOneBy({ id: payload.userId });
+      if (!user) throw new NotFoundException('用户不存在');
+      if (user.status === 2) {
+        throw new UnauthorizedException('您的账号已被冻结，请联系管理员');
+      }
+
       // 将解析后的用户信息挂载到 request.user
       request['user'] = payload;
     } catch {

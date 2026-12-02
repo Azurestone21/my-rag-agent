@@ -6,6 +6,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { modules } from './modules/index.js';
 import { GUARDS } from './guards/index.js';
+import { User } from './entities/user.entity.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -24,6 +25,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         synchronize: true,
       }),
     }),
+    TypeOrmModule.forFeature([User]),
     ...modules,
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com
@@ -34,6 +36,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // }),
   ],
   controllers: [AppController],
-  providers: [AppService, ...GUARDS,],
+  providers: [AppService, ...GUARDS],
 })
 export class AppModule {}
