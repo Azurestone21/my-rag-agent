@@ -1,3 +1,5 @@
+import { adminUserApi } from './admin-user'
+import { workspaceApi } from './workspace'
 import { chatApi } from './chat'
 import { chunkApi } from './chunk'
 import { documentApi } from './document'
@@ -12,6 +14,8 @@ export const api = {
   search: searchApi,
   chat: chatApi,
   serviceCall: serviceCallApi,
+  adminUser: adminUserApi,
+  workspace: workspaceApi,
 }
 
 export { request, toQuery } from './request'
