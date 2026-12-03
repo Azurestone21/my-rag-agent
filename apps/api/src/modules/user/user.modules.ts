@@ -5,9 +5,13 @@ import { Workspace } from '../../entities/workspace.entity.js';
 import { WorkspaceMember } from '../../entities/workspace-member.entity.js';
 import { UserController } from './user.controller.js';
 import { UserService } from './user.service.js';
+import { MailModule } from '../mail/mail.module.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Workspace, WorkspaceMember])],
+  imports: [
+    TypeOrmModule.forFeature([User, Workspace, WorkspaceMember]),
+    MailModule,
+  ],
   controllers: [UserController],
   providers: [UserService],
   exports: [UserService],
