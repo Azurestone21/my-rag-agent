@@ -6,6 +6,7 @@ export * from "./dto/knowledge-base.dto.js";
 export * from "./dto/login.dto.js";
 export * from "./dto/register.dto.js";
 export * from "./dto/workspace.dto.js";
+export * from "./dto/chat.dto.js";
 
 export * from "./vo/knowledge-base.vo.js";
 export * from "./vo/document.vo.js";
