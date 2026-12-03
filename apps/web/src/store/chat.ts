@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type {
   ChatMessageVo,
+  ChatSessionListItem,
   SearchDto,
   ServiceCallVo,
 } from '@my-rag-agent/shared'
@@ -18,14 +19,23 @@ type ChatState = {
   params: SearchDto
   setParams: (params: Partial<SearchDto>) => void
   sessionId: string
+  sessionList: ChatSessionListItem[]
   messages: ChatMessageVo[]
-  serviceCalls: ServiceCallVo[]
   loading: boolean
   abortController: AbortController | null
-  loadServiceCalls: (knowledgeBaseId?: string) => Promise<void>
-  sendMessage: (knowledgeBaseId: string, content: string, workspaceId?: string) => Promise<void>
+
+  getSessionList: (pageNum: number) => Promise<void>
+  getSessionMessages: (sessionId: string) => Promise<void>
+  sendMessage: (
+    knowledgeBaseId: string,
+    content: string,
+    workspaceId?: string,
+  ) => Promise<void>
   clearMessages: () => void
   stop: () => void
+
+  serviceCalls: ServiceCallVo[]
+  loadServiceCalls: (knowledgeBaseId?: string) => Promise<void>
   createServiceCall: (
     name: string,
     knowledgeBaseId: string,
@@ -43,13 +53,20 @@ export const useChatStore = create<ChatState>((set, get) => ({
   setParams: (params) =>
     set((state) => ({ params: { ...state.params, ...params } })),
   sessionId: '',
+  sessionList: [],
   messages: [],
-  serviceCalls: [],
   loading: false,
   abortController: null as AbortController | null,
-  loadServiceCalls: async (knowledgeBaseId) => {
-    const serviceCalls = await api.serviceCall.list(knowledgeBaseId)
-    set({ serviceCalls })
+  getSessionList: async (pageNum: number = 1) => {
+    const res = await chatApi.getSessionList({ pageNum, pageSize: 100 })
+    set({ sessionList: res.list as ChatSessionListItem[] })
+  },
+  getSessionMessages: async (sessionId: string) => {
+    if (!sessionId) {
+      return
+    }
+    const res = await chatApi.getSessionMessages({ sessionId })
+    set({ messages: (res || []) as ChatMessageVo[] })
   },
   clearMessages: () => {
     get().abortController?.abort()
@@ -141,6 +158,13 @@ export const useChatStore = create<ChatState>((set, get) => ({
   stop: () => {
     get().abortController?.abort()
     set({ abortController: null })
+  },
+
+  // 服务API
+  serviceCalls: [],
+  loadServiceCalls: async (knowledgeBaseId) => {
+    const serviceCalls = await api.serviceCall.list(knowledgeBaseId)
+    set({ serviceCalls })
   },
   createServiceCall: async (name, knowledgeBaseId, topK) => {
     const service = await api.serviceCall.create(name, knowledgeBaseId, topK)

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import ChatPanel from './components/ChatPanel'
 import ChatSession from './components/ChatSession'
-import { useChatStore } from '@/store/chat'
-import { useKnowledgeBaseStore } from '@/store/knowledgeBase'
 import { CirclePlus, Columns2 } from 'lucide-react'
 import { useWindowSize } from '@/hooks/useWindowSize'
 import { useViewportThreshold } from '@/hooks/useViewportThreshold'
+import { useAuthStore } from '@/store/auth'
+import { useChatStore } from '@/store/chat'
 
 export default function ChatIndexPage() {
   const criticalPoint = 768
@@ -15,19 +15,15 @@ export default function ChatIndexPage() {
     debounceDelay: 150,
   })
   const [isCollapsed, setIsCollapsed] = useState(false)
-  const [sessionId, setSessionId] = useState('')
 
-  const loadServiceCalls = useChatStore((state) => state.loadServiceCalls)
-  const clearMessages = useChatStore((state) => state.clearMessages)
-  const selectedKbId = useKnowledgeBaseStore((state) => state.selectedKbId)
-
-  useEffect(() => {
-    // void loadServiceCalls(selectedKbId || undefined).catch(() => undefined)
-  }, [loadServiceCalls, selectedKbId])
+  const currentWorkspace = useAuthStore((state) => state.currentWorkspace)
+  const getSessionList = useChatStore((state) => state.getSessionList)
+  const sessionId = useChatStore((state) => state.sessionId)
+  const sessionList = useChatStore((state) => state.sessionList)
 
   useEffect(() => {
-    clearMessages()
-  }, [selectedKbId, clearMessages])
+    void getSessionList(1)
+  }, [getSessionList, currentWorkspace])
 
   useEffect(() => {
     setIsCollapsed(true)
@@ -55,6 +51,7 @@ export default function ChatIndexPage() {
                 }
               : {}
           }
+          onClick={toggleCollapsed}
         >
           <aside
             className="w-72 shrink-0 space-y-4 flex flex-col"
@@ -68,8 +65,18 @@ export default function ChatIndexPage() {
                   }
                 : {}
             }
+            onClick={(e) => {
+              e.stopPropagation()
+            }}
           >
-            <ChatSession onSelectSession={setSessionId} toggleCollapsed={toggleCollapsed} />
+            <ChatSession
+              sessionId={sessionId}
+              list={sessionList}
+              onSelectSession={(id) => {
+                useChatStore.setState({ sessionId: id })
+              }}
+              toggleCollapsed={toggleCollapsed}
+            />
           </aside>
         </div>
       ) : (

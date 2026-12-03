@@ -177,63 +177,6 @@ export default function WorkspaceMemberManage() {
         onClose={() => setInviteOpen(false)}
         workspaceId={workspaceId}
       />
-
-      {/* <HandleDialog
-        open={inviteOpen}
-        onOpenChange={setInviteOpen}
-        title="邀请成员"
-        description="生成邀请码，新用户注册后将自动加入此部门"
-        width="480px"
-        height="auto"
-        cancelText={generatedCode ? '关闭' : '取消'}
-        submitText={generatedCode ? '复制邀请码' : '生成邀请码'}
-        onCancel={handleInviteClose}
-        onSubmit={generatedCode ? handleCopyCode : handleGenerateInvite}
-      >
-        {!generatedCode ? (
-          <div className="grid gap-4 py-2">
-            <div className="grid gap-2">
-              <Label>过期日期</Label>
-              <Input
-                type="date"
-                value={inviteDate}
-                onChange={(e) => setInviteDate(e.target.value)}
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label>过期时间</Label>
-              <Input
-                type="time"
-                value={inviteTime}
-                onChange={(e) => setInviteTime(e.target.value)}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              邀请码默认有效期 7 天，注册后用户角色为普通成员
-            </p>
-            {inviteLoading && (
-              <p className="text-sm text-muted-foreground">生成中...</p>
-            )}
-          </div>
-        ) : (
-          <div className="grid gap-4 py-2">
-            <div className="grid gap-2">
-              <Label>邀请码</Label>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 rounded bg-muted px-3 py-2 text-lg font-mono font-semibold tracking-wider">
-                  {generatedCode}
-                </code>
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              复制邀请码分享给新用户，注册时填写即可自动加入」
-            </p>
-            <Button variant="outline" onClick={handleCopyCode} type="button">
-              {copied ? '✓ 已复制' : '点击复制邀请码'}
-            </Button>
-          </div>
-        )}
-      </HandleDialog> */}
     </div>
   )
 }

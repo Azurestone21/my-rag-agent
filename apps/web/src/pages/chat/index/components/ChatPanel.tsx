@@ -17,10 +17,12 @@ interface ChatPanelProps {
 }
 
 export default function ChatPanel({ sessionId }: ChatPanelProps) {
-  const messages = useChatStore((state) => state.messages)
   const loading = useChatStore((state) => state.loading)
   const sendMessage = useChatStore((state) => state.sendMessage)
   const stop = useChatStore((state) => state.stop)
+  const getSessionMessages = useChatStore((state) => state.getSessionMessages)
+  const clearMessages = useChatStore((state) => state.clearMessages)
+  const messages = useChatStore((state) => state.messages)
 
   const [input, setInput] = useState('')
 
@@ -35,18 +37,18 @@ export default function ChatPanel({ sessionId }: ChatPanelProps) {
   useEffect(() => {
     if (!sessionId) {
       // 新建会话
+      clearMessages()
     } else {
       // 选中历史会话，加载会话消息
+      void getSessionMessages(sessionId)
     }
   }, [sessionId])
 
   const handleSend = () => {
     if (!input.trim()) return
-    void sendMessage(input.trim(), sessionId || '').catch(
-      (error: Error) => {
-        toast.error(error.message)
-      },
-    )
+    void sendMessage(input.trim(), sessionId || '').catch((error: Error) => {
+      toast.error(error.message)
+    })
     setInput('')
   }
 
@@ -63,7 +65,7 @@ export default function ChatPanel({ sessionId }: ChatPanelProps) {
         <h2 className="text-sm font-semibold text-text-main"></h2>
       </div>
 
-      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4">
+      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4 hide-scrollbar">
         {messages.length === 0 && (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
             <div className="flex size-10 items-center justify-center rounded-full bg-primary-50 text-primary-600">
@@ -84,9 +86,9 @@ export default function ChatPanel({ sessionId }: ChatPanelProps) {
             </div>
           ) : (
             <div key={message.id} className="flex items-start gap-2.5">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600">
+              {/* <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600">
                 <Bot className="size-4" />
-              </div>
+              </div> */}
               <div className="max-w-[85%] space-y-2">
                 <div className="rounded-lg rounded-tl-sm border border-border-subtle bg-page px-3.5 py-2.5 prose prose-sm max-w-none text-text-main [&_p]:leading-relaxed [&_p]:my-1 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[13px] [&_pre]:my-2 [&_pre]:rounded-md [&_pre]:bg-[#1e1e1e] [&_pre]:p-3 [&_pre]:text-white [&_pre_code]:bg-transparent [&_pre_code]:p-0">
                   {message.content ? (

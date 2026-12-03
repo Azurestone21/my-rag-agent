@@ -1,5 +1,10 @@
-import type { SearchVo } from '@my-rag-agent/shared'
-import { API_BASE, getToken } from './request'
+import type {
+  ChatMessageVo,
+  ChatSessionListItem,
+  PageVo,
+  SearchVo,
+} from '@my-rag-agent/shared'
+import { API_BASE, getToken, request } from './request'
 
 type StreamCallbacks = {
   onSessionCreated: (sessionId: string) => void
@@ -88,5 +93,30 @@ export const chatApi = {
         }
       }
     }
+  },
+
+  /**
+   * 获取会话列表
+   */
+  getSessionList: async (params: {
+    pageNum: number
+    pageSize: number
+  }): Promise<PageVo<ChatSessionListItem>> => {
+    return request<PageVo<ChatSessionListItem>>(
+      `/chat-history/sessions/list?pageNum=${params.pageNum}&pageSize=${params.pageSize}`,
+      {},
+    )
+  },
+
+  /**
+   * 获取会话详情
+   */
+  getSessionMessages: async (params: {
+    sessionId: string
+  }): Promise<ChatMessageVo[]> => {
+    return request<ChatMessageVo[]>(
+      `/chat-history/sessions/${params.sessionId}`,
+      {},
+    )
   },
 }
