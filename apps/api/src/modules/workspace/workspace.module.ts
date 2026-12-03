@@ -9,7 +9,12 @@ import { WorkspaceController } from './workspace.controller.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Workspace, WorkspaceMember, WorkspaceInvitation, User]),
+    TypeOrmModule.forFeature([
+      Workspace,
+      WorkspaceMember,
+      WorkspaceInvitation,
+      User,
+    ]),
   ],
   controllers: [WorkspaceController],
   providers: [WorkspaceService],

@@ -10,7 +10,11 @@ import { WorkspaceInvitation } from '../../entities/workspace-invitation.entity.
 import { Workspace } from '../../entities/workspace.entity.js';
 import { User } from '../../entities/user.entity.js';
 import { DataSource, Repository } from 'typeorm';
-import type { PageVo, WorkspaceMemberVo, WorkspaceType } from '@my-rag-agent/shared';
+import type {
+  PageVo,
+  WorkspaceMemberVo,
+  WorkspaceType,
+} from '@my-rag-agent/shared';
 import { WORKSPACE_ROLE } from '@my-rag-agent/shared';
 import { WorkspacePageDto } from './dto/workspace-page.dto.js';
 import { WorkspaceCreateDto } from './dto/workspace-create.dto.js';
@@ -184,7 +188,8 @@ export class WorkspaceService {
 
     const updateData: Partial<Workspace> = {};
     if (dto.name !== undefined) updateData.name = dto.name;
-    if (dto.description !== undefined) updateData.description = dto.description || null;
+    if (dto.description !== undefined)
+      updateData.description = dto.description || null;
     if (dto.type !== undefined) updateData.type = dto.type as WorkspaceType;
 
     return await this.dataSource.transaction(async (manager) => {
@@ -211,9 +216,7 @@ export class WorkspaceService {
           .createQueryBuilder()
           .delete()
           .from(WorkspaceMember)
-          .where(
-            'workspace_id = :workspaceId AND role = :adminRole',
-          )
+          .where('workspace_id = :workspaceId AND role = :adminRole')
           .setParameters({
             workspaceId,
             adminRole: WORKSPACE_ROLE.ADMIN,
@@ -278,9 +281,7 @@ export class WorkspaceService {
         username: m.user?.username ?? '',
         email: m.user?.email ?? '',
         role: m.role,
-        createdAt: new Date(m.createdAt.toISOString()).toLocaleString(
-          'zh-CN',
-        ),
+        createdAt: new Date(m.createdAt.toISOString()).toLocaleString('zh-CN'),
       })),
       total,
       havePrev: pageNum > 1,
@@ -391,7 +392,10 @@ export class WorkspaceService {
       type: entity.type,
       description: entity.description ?? '',
       admins,
-      memberNum: (entity.members ?? []).length,
+      memberNum:
+        (entity.members ?? []).length > 0
+          ? (entity.members ?? []).length - 1
+          : 0, // 减去 Owner
       knowledgeNum: (entity.knowledgeBases ?? []).length,
       createdAt: new Date(entity.createdAt.toISOString()).toLocaleString(
         'zh-CN',
